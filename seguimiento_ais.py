@@ -109,7 +109,12 @@ def main():
         print("sin posicion de partida")
         return 0
     barcos = {}
-    asyncio.run(oye(os.environ["AISSTREAM"].strip(), centro, barcos, ESCUCHA_S))
+    try:
+        asyncio.run(oye(os.environ["AISSTREAM"].strip(), centro, barcos, ESCUCHA_S))
+    except (OSError, asyncio.TimeoutError) as e:    # aisstream no contesta o corta: no es un fallo nuestro
+        print("aisstream no contesta (%s): sigue con lo oido" % type(e).__name__)
+        if not barcos:
+            return 0
     if not actualiza(d, barcos, os.environ["MMSI"].strip(), time.time()):
         print("sin novedades por AIS (%d barcos oidos)" % len(barcos))     # sin posiciones ni nombres: el log es publico
         return 0
